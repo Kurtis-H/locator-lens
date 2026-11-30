@@ -12,10 +12,10 @@
     "package": "node scripts/package.mjs"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
     "@vitest/coverage-v8": "^5.1.2",
-    "eslint": "^9.39.5",
+    "eslint": "^10.16.0",
     "globals": "^17.14.0",
     "jsdom": "^31.0.1",
     "vitest": "^5.1.2"

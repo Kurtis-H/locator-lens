@@ -8,12 +8,6 @@ updates:
       dev-tools:
         patterns: ["*"]
         update-types: [minor, patch]
-    ignore:
-      # eslint-plugin ecosystem isn't on ESLint 10 yet; see booking-web#8.
-      - dependency-name: eslint
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@eslint/js"
-        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
