@@ -4,3 +4,6 @@ test-results/
 playwright-report/
 dist/
 *.zip
+
+# locator repair check runs
+repair/.demo-run-*/
