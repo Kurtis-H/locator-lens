@@ -45,6 +45,37 @@ It handles the cases that make hand-written locators flaky:
 
 Cypress output uses [Testing Library](https://testing-library.com/docs/cypress-testing-library/intro/) (`cy.findByRole`) for role, label and placeholder locators, `cy.contains` for text, and `cy.get` for the rest.
 
+## Repairing a broken locator
+
+`repair/` uses the same engine on a different job: a UI change broke a test's locator, so find the element the locator meant and suggest a new one, or refuse.
+
+```
+node repair/cli.mjs --spec tests/signin.spec.ts \
+  --locator "page.getByRole('button', { name: 'Sign in' })" \
+  --before http://localhost:4300/signin --after http://localhost:5173/signin \
+  --verify "npx playwright test tests/signin.spec.ts"
+
+Repaired 1 use(s) in tests/signin.spec.ts:
+  - page.getByRole('button', { name: 'Sign in' })
+  + page.getByRole('button', { name: 'Log in' })
+(score 0.70, next best 0.00; the test passes)
+```
+
+1. **Fingerprint** the element on the page where the locator worked: its role, name, test id, label, placeholder, text, link target, the landmark it's in and the heading above it.
+2. **Score** every element on the changed page against it. An element that matches some *other* element from the old page better is still that element, so "Delete card" can't stand in for a removed "Delete account" when it was there all along.
+3. **Refuse unless sure.** The best match must score at least 0.6 and beat the next by 0.15. With no word of the name in common, the score is halved: a person should decide whether "Your orders" really became "Order history".
+4. **Prove it twice.** The new locator (the locator-lens pick for that element) must find exactly that element, and the spec is changed only if the verify command then passes. Otherwise the file is left exactly as it was.
+
+A wrong repair is worse than none: it turns a test green while it points at the wrong thing. So the benchmark (`repair/cases.json`, 11 planted refactors) fails on any wrong repair, any missed repair and any surprise:
+
+| Refactor | Expected |
+|---|---|
+| Button renamed, test id removed, label or placeholder reworded, layout restructured, link became a button | repaired |
+| Element removed with a look-alike left, two equal candidates, renamed with no word in common, the same name now on a different control | refused |
+| Nothing changed | still works |
+
+It repairs 6 of 6 and refuses 4 of 4. Without the "it was there all along" rule, it "repairs" the removed Delete account button to Delete card, and the benchmark fails. CI runs `npm run repair:check`: the benchmark, then the whole loop on a demo spec (fails, gets patched, passes).
+
 ## Install
 
 1. Download `locator-lens-*.zip` from the latest [CI run](https://github.com/Kurtis-H/locator-lens/actions/workflows/ci.yml) (or `npm run package`) and unzip it.

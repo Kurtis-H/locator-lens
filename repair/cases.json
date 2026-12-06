@@ -1,0 +1,90 @@
+[
+  {
+    "name": "button renamed",
+    "why": "Sign in became Log in, in the same form",
+    "locator": "page.getByRole('button', { name: 'Sign in' })",
+    "before": "<main><form aria-label='Account'><label>Email <input type='email'></label><button>Sign in</button></form><a href='/help'>Help</a></main>",
+    "after": "<main><form aria-label='Account'><label>Email <input type='email'></label><button data-meant>Log in</button></form><a href='/help'>Help</a></main>",
+    "expect": "repaired"
+  },
+  {
+    "name": "test id removed",
+    "why": "a refactor dropped data-testid; the button is unchanged",
+    "locator": "page.getByTestId('checkout')",
+    "before": "<main><h1>Your cart</h1><button data-testid='checkout'>Checkout</button><button>Keep shopping</button></main>",
+    "after": "<main><h1>Your cart</h1><button data-meant>Checkout</button><button>Keep shopping</button></main>",
+    "expect": "repaired"
+  },
+  {
+    "name": "label reworded",
+    "why": "Email became Email address",
+    "locator": "page.getByLabel('Email', { exact: true })",
+    "before": "<form aria-label='Sign up'><label>Name <input></label><label>Email <input type='email'></label></form>",
+    "after": "<form aria-label='Sign up'><label>Name <input></label><label>Email address <input data-meant type='email'></label></form>",
+    "expect": "repaired"
+  },
+  {
+    "name": "layout restructured",
+    "why": "a CSS path broke when the buttons were wrapped in a section",
+    "locator": "page.locator('#app > div > button:nth-of-type(2)')",
+    "before": "<div id='app'><div><button>Remove</button><button>Add to cart</button></div></div>",
+    "after": "<div id='app'><section><div class='actions'><button>Remove</button><button data-meant>Add to cart</button></div></section></div>",
+    "expect": "repaired"
+  },
+  {
+    "name": "link became a button",
+    "why": "Cancel order is now a button that opens a dialog",
+    "locator": "page.getByRole('link', { name: 'Cancel order' })",
+    "before": "<main><h1>Order BK-1</h1><a href='/orders/1/cancel'>Cancel order</a><a href='/orders'>All orders</a></main>",
+    "after": "<main><h1>Order BK-1</h1><button data-meant>Cancel order</button><a href='/orders'>All orders</a></main>",
+    "expect": "repaired"
+  },
+  {
+    "name": "placeholder reworded",
+    "why": "Search events became Search events and shows",
+    "locator": "page.getByPlaceholder('Search events', { exact: true })",
+    "before": "<header><input type='search' placeholder='Search events'><button>Go</button></header>",
+    "after": "<header><input data-meant type='search' placeholder='Search events and shows'><button>Go</button></header>",
+    "expect": "repaired"
+  },
+  {
+    "name": "element removed, a look-alike stays",
+    "why": "Delete account is gone; Delete card was always there and must not stand in for it",
+    "locator": "page.getByRole('button', { name: 'Delete account' })",
+    "before": "<main><h2>Settings</h2><button>Delete card</button><button>Delete account</button></main>",
+    "after": "<main><h2>Settings</h2><button>Delete card</button></main>",
+    "expect": "refused"
+  },
+  {
+    "name": "two equal candidates",
+    "why": "one Save became two Save changes buttons; picking one would be a guess",
+    "locator": "page.getByRole('button', { name: 'Save', exact: true })",
+    "before": "<main><button>Save</button></main>",
+    "after": "<main><button>Save changes</button><button>Save changes</button></main>",
+    "expect": "refused"
+  },
+  {
+    "name": "renamed beyond recognition",
+    "why": "Your orders became Order history: no word in common, so a person decides",
+    "locator": "page.getByRole('heading', { name: 'Your orders' })",
+    "before": "<main><h1>Your orders</h1><a href='/'>Home</a></main>",
+    "after": "<main><h1>Order history</h1><a href='/'>Home</a></main>",
+    "expect": "refused"
+  },
+  {
+    "name": "same name, different control",
+    "why": "the old locator still finds one Next, but it's a different link in the nav, not the pager's button",
+    "locator": "page.getByText('Next', { exact: true })",
+    "before": "<nav aria-label='Site'><a href='/'>Home</a></nav><main><ul><li>Event 1</li></ul><button>Next</button></main>",
+    "after": "<nav aria-label='Site'><a href='/'>Home</a><a href='/events/next'>Next</a></nav><main><ul><li>Event 1</li></ul></main>",
+    "expect": "refused"
+  },
+  {
+    "name": "nothing changed",
+    "why": "a locator that still works is left alone",
+    "locator": "page.getByRole('button', { name: 'Pay' })",
+    "before": "<main><button>Pay</button></main>",
+    "after": "<main><p>Total: $40</p><button>Pay</button></main>",
+    "expect": "still works"
+  }
+]

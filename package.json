@@ -9,7 +9,8 @@
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "e2e": "playwright test",
-    "package": "node scripts/package.mjs"
+    "package": "node scripts/package.mjs",
+    "repair:check": "node repair/benchmark.mjs && node repair/check-cli.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
