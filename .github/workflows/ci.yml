@@ -26,7 +26,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - name: Unit tests with a coverage gate
-        run: npm run coverage
+        run: npm run coverage -- --reporter=default --reporter=json --outputFile.json=reports/vitest.json
       - run: npm audit --audit-level=high
       - name: Package the extension
         run: npm run package
@@ -34,6 +34,12 @@ jobs:
         with:
           name: locator-lens
           path: locator-lens-*.zip
+      - name: Report results to the quality dashboard
+        if: always()
+        uses: Kurtis-H/quality-dashboard/report@6a1ab0046ad94806e493b26bade083f79aee2797 # main
+        with:
+          results: |
+            jest Unit tests (Vitest): reports/vitest.json
 
   e2e:
     name: Extension tests in Chromium
@@ -48,7 +54,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Load the real extension and test it
-        run: npm run e2e
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: reports/e2e.xml
+        run: npm run e2e -- --reporter=list,html,junit
       - name: Locator repair repairs what it should, refuses what it should, and keeps only fixes that pass
         run: npm run repair:check
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -58,3 +66,9 @@ jobs:
           path: |
             playwright-report/
             test-results/
+      - name: Report results to the quality dashboard
+        if: always()
+        uses: Kurtis-H/quality-dashboard/report@6a1ab0046ad94806e493b26bade083f79aee2797 # main
+        with:
+          results: |
+            junit Extension tests in Chromium (Playwright): reports/e2e.xml
